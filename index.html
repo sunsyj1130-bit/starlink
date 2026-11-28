@@ -341,7 +341,7 @@ input[type=range]{width:100%;margin:14px 0 4px;accent-color:#ffc9e0;height:28px}
     </section>
 
 
-    <p class="note">스타링크 위성 궤도는 CelesTrak, 날씨는 Open-Meteo에서 받아 폰에서 직접 계산해요. 구름·밝기·궤도 오차 때문에 실제와 몇 분 차이가 날 수 있어요. 위치와 능선 기록은 내 폰에만 저장돼요. (스타링크 어디 앱 버전 12)</p>
+    <p class="note">스타링크 위성 궤도는 CelesTrak, 날씨는 Open-Meteo에서 받아 폰에서 직접 계산해요. 구름·밝기·궤도 오차 때문에 실제와 몇 분 차이가 날 수 있어요. 위치와 능선 기록은 내 폰에만 저장돼요. (스타링크 어디 앱 버전 13)</p>
   </main>
 </div>
 
@@ -1336,7 +1336,7 @@ function stlRender(){
       <div style="font-size:13px;color:var(--ink-dim)">가장 보기 좋은 때</div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px"><b style="font-family:var(--serif);font-size:26px">${dw} ${timeOf(g.s[0],loc.tz)}</b><b style="font-size:30px;color:${col}">${top.P}%</b></div>
       <div style="color:${col};font-size:14px;margin-top:2px">줄지어 지나가는 위성 ${stlWord(top.P)}</div>
-      <div style="font-size:13px;color:var(--ink-dim);margin-top:8px;line-height:1.6">위성 <b style="color:#fff">${g.n}대</b> 줄지어 · ${dirName(g.s[1])}→${dirName(g.e[1])} · 최고 <b style="color:#fff">${Math.round(g.pk[2])}°</b><br>보이는 시간 <b style="color:#fff">약 ${stlDur((g.e[0]-g.s[0])/1000)}</b> (한 대당 약 ${stlDur(g.dwell)})<br>${w?`구름 ${Math.round(w.c)}%${w.p>=30?' · 비 '+w.p+'%':''}`:'날씨 정보 없음'}</div>
+      <div style="font-size:13px;color:var(--ink-dim);margin-top:8px;line-height:1.6">위성 <b style="color:#fff">${g.n}대</b> 줄지어 · ${dirName(g.s[1])}→${dirName(g.e[1])} · 최고 <b style="color:#fff">${Math.round(g.pk[2])}°</b><div style="margin:8px 0 2px;font-size:17px;color:#fff">보이는 시간 <b style="color:${col}">약 ${stlDur((g.e[0]-g.s[0])/1000)}</b></div><div style="font-size:12px">(위성 한 대당 약 ${stlDur(g.dwell)})</div>${w?`구름 ${Math.round(w.c)}%${w.p>=30?' · 비 '+w.p+'%':''}`:'날씨 정보 없음'}</div>
       <button class="glow-btn" id="stlBest" type="button" style="margin-top:12px">이 통과를 3D로 보기</button></div>`;
     $('stlBest').onclick=()=>{STL.sel=g; stlOpenAR();};
   } else hero.innerHTML='<div style="margin-top:12px;border-radius:20px;padding:16px;border:2px solid '+STC.r+';background:rgba(255,255,255,.07)"><b style="font-size:18px">앞으로 3일은 줄지어 가는 위성 기차가 없어요</b><div style="font-size:13px;color:var(--ink-dim);margin-top:6px;line-height:1.6">기차는 위성을 막 발사한 직후 며칠~몇 주 동안만 생겨요. 며칠 뒤 다시 계산해 보세요.</div></div>';
@@ -1350,7 +1350,7 @@ function stlRender(){
   dt.innerHTML=`<b>${md}</b> 위성 기차 <span style="color:var(--ink-dim)">(색은 그 통과를 볼 확률)</span>`;
   const arr=[]; for(const q of [r.mo,r.ev]) if(q) for(const g of q.gs){ if(g.e[0]<=nowT) continue; arr.push(g); }
   ol.innerHTML=arr.slice(0,14).map((g,i)=>{ const p=Math.round(g.P.p*100), col=stlCol(p), w=g.P.w;
-    return `<li data-i="${i}" style="cursor:pointer;border-left:5px solid ${col}"><b>${timeOf(g.s[0],loc.tz)}</b><span>${g.n>1?g.n+'대 줄지어':'위성 1대'} · <i style="font-style:normal;color:${col}">${p}%</i><br>${dirName(g.s[1])}→${dirName(g.e[1])} · 최고 ${Math.round(g.pk[2])}°<br>보이는 시간 약 ${stlDur((g.e[0]-g.s[0])/1000)}${w?' · 구름 '+Math.round(w.c)+'%':''}</span></li>`; }).join('')||'<li><span>이 날은 줄지어 지나가는 위성이 없어요.</span></li>';
+    return `<li data-i="${i}" style="cursor:pointer;border-left:5px solid ${col}"><b>${timeOf(g.s[0],loc.tz)}</b><span>${g.n}대 줄지어 · <i style="font-style:normal;color:${col}">${p}%</i> · <b style="color:#fff">${stlDur((g.e[0]-g.s[0])/1000)}</b><br>${dirName(g.s[1])}→${dirName(g.e[1])} · 최고 ${Math.round(g.pk[2])}°<br>보이는 시간 약 ${stlDur((g.e[0]-g.s[0])/1000)}${w?' · 구름 '+Math.round(w.c)+'%':''}</span></li>`; }).join('')||'<li><span>이 날은 줄지어 지나가는 위성이 없어요.</span></li>';
   ol.querySelectorAll('li[data-i]').forEach(li=>li.onclick=()=>{STL.sel=arr[+li.dataset.i]; stlOpenAR();});
 }
 function stlRenderWx(){}
