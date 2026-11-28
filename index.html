@@ -125,7 +125,7 @@ input[type=range]{width:100%;margin:14px 0 4px;accent-color:#ffc9e0;height:28px}
 #arCv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ar-top{position:absolute;left:0;right:0;top:0;padding:max(12px,env(safe-area-inset-top)) 14px 0;display:flex;flex-direction:column;gap:10px;pointer-events:none}
 .ar-row{display:flex;align-items:flex-start;gap:10px}
-.ar-top button{pointer-events:auto}
+.ar-top button,.ar-hud{pointer-events:auto}
 .ar-hud{flex:1;padding:11px 14px;border-radius:16px;background:rgba(18,13,51,.72);border:1px solid var(--line);backdrop-filter:blur(6px);
   font-family:var(--serif);font-size:17px;line-height:1.45;min-height:44px;text-wrap:balance}
 .ar-hud b{color:var(--gold)}
@@ -342,7 +342,7 @@ input[type=range]{width:100%;margin:14px 0 4px;accent-color:#ffc9e0;height:28px}
     </section>
 
 
-    <p class="note">스타링크 위성 궤도는 CelesTrak, 날씨는 Open-Meteo에서 받아 폰에서 직접 계산해요. 구름·밝기·궤도 오차 때문에 실제와 몇 분 차이가 날 수 있어요. 위치와 능선 기록은 내 폰에만 저장돼요. (스타링크 어디 앱 버전 10)</p>
+    <p class="note">스타링크 위성 궤도는 CelesTrak, 날씨는 Open-Meteo에서 받아 폰에서 직접 계산해요. 구름·밝기·궤도 오차 때문에 실제와 몇 분 차이가 날 수 있어요. 위치와 능선 기록은 내 폰에만 저장돼요. (스타링크 어디 앱 버전 11)</p>
   </main>
 </div>
 
@@ -1086,6 +1086,7 @@ function frameAR(t){
   }
   if(!SKY.rec&&SKY.next) txt+=`<br>다음 달 등장 <b>${timeOf(SKY.next.t,loc.tz)}</b> (${dayWord(dayDiff(SKY.next.t,Date.now(),loc.tz))}, 초록 점선 자리)`;
   if(AR.sat) txt=stlHud();
+  $('arHud').style.fontSize=AR.sat?'12.5px':''; $('arHud').style.lineHeight=AR.sat?'1.45':'';
   if(SKY.rec) txt=`<b>능선 기록 중</b> · 동그라미를 건물·산 꼭대기선에 맞추고 천천히 돌리세요 (${SKY.n}°/360°)`;
   $('arHud').style.visibility=(AR.simple&&!SKY.rec)?'hidden':'';
   if(txt!==AR.last){$('arHud').innerHTML=txt; AR.last=txt;}
@@ -1361,6 +1362,7 @@ function stlOffUI(){
   const o=STL.off||0, t=stlNow(); $('offR').value=o;
   $('offLbl').innerHTML=o===0?'<b>지금</b>':'<b>'+timeOf(t,loc.tz)+'</b><br>'+dayWord(dayDiff(t,Date.now(),loc.tz));
 }
+$('arHud').addEventListener('click',()=>{ if(AR.sat){STL.hudFull=!STL.hudFull; AR.last='';} });
 $('offPlay').onclick=()=>{STL.play=!STL.play; STL.playT=0; $('offPlay').textContent=STL.play?'⏸':'▶';};
 function stlSetOff(m,keep){ if(!keep) STL.play=false, $('offPlay').textContent='▶'; return stlSetOff2(m); }
 function stlSetOff2(m){ STL.off=Math.max(-120,Math.min(4320,Math.round(m))); STL.cand=null; STL.liveT=0; stlOffUI(); }
@@ -1448,15 +1450,18 @@ function stlDraw(g,B){
 function stlHud(){
   if(STL.err) return '위성 정보를 못 가져왔어요 ('+STL.err+')';
   if(!STL.sats) return '스타링크 정보를 가져오는 중이에요…';
-  const dark=sunAltAt(stlNow(),loc.lat,loc.lng)<-4, n=STL.live.filter(s=>s.lit&&s.el>5).length;
-  let t=dark?`${STL.off?timeOf(stlNow(),loc.tz)+'의':'지금'} 하늘 위 햇빛 받는 스타링크 <b>${n}대</b> (흰 점)`:'아직 밝아서 위성이 안 보여요. 해가 진 뒤에 다시 보세요';
-  const g=stlCurG();
-  if(g) t+=`<br>${STL.sel?'선택한':'다음'} 통과 <b>${stlWhen(g)}</b> · ${dirName(g.s[1])}→${dirName(g.e[1])} · 최고 <b>${Math.round(g.pk[2])}°</b>${g.n>1?' · '+g.n+'대 줄지어':''} · 보이는 시간 약 ${stlDur((g.e[0]-g.s[0])/1000)} (초록 점선)`;
-  else if(STL.done) t+='<br>앞으로 24시간 관측 후보가 없어요';
-  else t+='<br>시간표는 메인 화면의 "지나가는 시간 찾기"로 계산해요';
-  if(g){const wv=stlVerdict(stlCloud(g.pk[0])); if(wv) t+=`<br><span style="color:${wv.c}">그 시각 날씨: ${wv.t}</span>`;}
-  if(STL.tgt&&STL.view){ const d=((STL.tgt.az-STL.view.az+540)%360)-180, a=STL.tgt.el-STL.view.alt; t+= (Math.abs(d)<6&&Math.abs(a)<6)?`<br><b style="color:#b9ffe9">${STL.tgt.t}가 정면에 있어요!</b>`:`<br>${STL.tgt.t}: <b style="color:#b9ffe9">${d>=0?'오른쪽':'왼쪽'}으로 ${Math.abs(Math.round(d))}°</b>, <b style="color:#b9ffe9">${a>=0?'위':'아래'}로 ${Math.abs(Math.round(a))}°</b>`; }
-  if(AR.sat) t+='<br><span style="color:#bfe9ff">밝은 점=보이는 위성 · 빈 원=그림자 속</span>';
+  const g=stlCurG(), full=STL.hudFull;
+  let t='';
+  if(g){
+    t+=`<b style="color:#ffe6a8">${stlWhen(g)}</b> · ${dirName(g.s[1])}→${dirName(g.e[1])} · 최고 ${Math.round(g.pk[2])}° · ${g.n}대 · ${stlDur((g.e[0]-g.s[0])/1000)}`;
+  } else t+=STL.done?'앞으로 3일 줄지어 가는 기차가 없어요':'시간표를 계산하는 중이에요';
+  if(STL.tgt&&STL.view){ const d=((STL.tgt.az-STL.view.az+540)%360)-180, a=STL.tgt.el-STL.view.alt; t+= (Math.abs(d)<6&&Math.abs(a)<6)?`<br><b style="color:#b9ffe9">${STL.tgt.t} 정면!</b>`:`<br>${STL.tgt.t}: <b style="color:#b9ffe9">${d>=0?'오른쪽':'왼쪽'} ${Math.abs(Math.round(d))}°, ${a>=0?'위':'아래'} ${Math.abs(Math.round(a))}°</b>`; }
+  if(full){
+    const dark=sunAltAt(stlNow(),loc.lat,loc.lng)<-4, n=STL.live.filter(x=>x.lit&&x.el>5).length;
+    t+=`<br>${dark?'지금 햇빛 받는 스타링크 '+n+'대':'아직 밝아서 위성이 안 보여요'}`;
+    if(g){const wv=stlVerdict(stlCloud(g.pk[0])); if(wv) t+=`<br><span style="color:${wv.c}">그 시각 날씨: ${wv.t}</span>`;}
+    t+='<br><span style="color:#bfe9ff">밝은 점=보이는 위성 · 빈 원=그림자 속</span>';
+  } else t+=' <span style="color:#8d86b5">(탭: 자세히)</span>';
   return t;
 }
 function stlOpenAR(){ openAR(true); }
