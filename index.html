@@ -341,7 +341,7 @@ input[type=range]{width:100%;margin:14px 0 4px;accent-color:#ffc9e0;height:28px}
     </section>
 
 
-    <p class="note">스타링크 위성 궤도는 CelesTrak, 날씨는 Open-Meteo에서 받아 폰에서 직접 계산해요. 구름·밝기·궤도 오차 때문에 실제와 몇 분 차이가 날 수 있어요. 위치와 능선 기록은 내 폰에만 저장돼요. (스타링크 어디 앱 버전 15)</p>
+    <p class="note">스타링크 위성 궤도는 CelesTrak, 날씨는 Open-Meteo에서 받아 폰에서 직접 계산해요. 구름·밝기·궤도 오차 때문에 실제와 몇 분 차이가 날 수 있어요. 위치와 능선 기록은 내 폰에만 저장돼요. (스타링크 어디 앱 버전 16)</p>
   </main>
 </div>
 
@@ -1276,10 +1276,16 @@ async function stlCompute(){
     }
     passes.sort((x,y)=>x.pk[0]-y.pk[0]);
     const groups=[];
+    const nrm=p=>{ const pv=SAT.propagate(p.rec,new Date(p.pk[0])); if(!pv||!pv.position||!pv.velocity) return null; const r=pv.position,v=pv.velocity;
+      const x=r.y*v.z-r.z*v.y, y=r.z*v.x-r.x*v.z, z=r.x*v.y-r.y*v.x, m=Math.hypot(x,y,z)||1; return [x/m,y/m,z/m]; };
+    const samePlane=(a,b)=>a&&b&&(a[0]*b[0]+a[1]*b[1]+a[2]*b[2])>=Math.cos(1.5*Math.PI/180); // 같은 궤도면(1.5° 이내)
     for(const p of passes){
-      const g=groups[groups.length-1];
-      if(g&&p.pk[0]-g.last<=STL_GAP&&Math.abs(((p.s[1]-g.items[0].s[1]+540)%360)-180)<=15){ g.items.push(p); g.last=p.pk[0]; }
-      else groups.push({items:[p],last:p.pk[0]});
+      p.nm=nrm(p); let g=null;
+      for(let j=groups.length-1;j>=Math.max(0,groups.length-8);j--){
+        const c=groups[j];
+        if(p.pk[0]-c.last<=STL_GAP&&samePlane(p.nm,c.items[0].nm)&&Math.abs(((p.s[1]-c.items[0].s[1]+540)%360)-180)<=15){ g=c; break; }
+      }
+      if(g){ g.items.push(p); g.last=p.pk[0]; } else groups.push({items:[p],last:p.pk[0]});
     }
     STL.groups=groups.map(g=>{
       const it=g.items, f=it.reduce((m,p)=>p.s[0]<m.s[0]?p:m,it[0]), l=it.reduce((m,p)=>p.e[0]>m.e[0]?p:m,it[0]), pk=it.reduce((m,p)=>p.pk[2]>m.pk[2]?p:m,it[0]);
