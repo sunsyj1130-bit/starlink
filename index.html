@@ -342,7 +342,7 @@ input[type=range]{width:100%;margin:14px 0 4px;accent-color:#ffc9e0;height:28px}
     </section>
 
 
-    <p class="note">스타링크 위성 궤도는 CelesTrak, 날씨는 Open-Meteo에서 받아 폰에서 직접 계산해요. 구름·밝기·궤도 오차 때문에 실제와 몇 분 차이가 날 수 있어요. 위치와 능선 기록은 내 폰에만 저장돼요. (스타링크 어디 앱 버전 9)</p>
+    <p class="note">스타링크 위성 궤도는 CelesTrak, 날씨는 Open-Meteo에서 받아 폰에서 직접 계산해요. 구름·밝기·궤도 오차 때문에 실제와 몇 분 차이가 날 수 있어요. 위치와 능선 기록은 내 폰에만 저장돼요. (스타링크 어디 앱 버전 10)</p>
   </main>
 </div>
 
@@ -874,7 +874,7 @@ function openAR(sat){
 }
 function closeAR(){recStop(); camOff(); AR.on=false; $('ar').hidden=true; $('arBtn').focus();}
 $('arBtn').onclick=()=>openAR(false); $('arClose').onclick=closeAR;
-$('arAim').onclick=aimAtTarget;
+$('arAim').onclick=()=>{ if(AR.sat&&STL.tgt){ AR.yaw=STL.tgt.az; AR.pitch=clamp(STL.tgt.el,-10,70); AR.b=basisYP(AR.yaw,AR.pitch); } else aimAtTarget(); };
 $('declMinus').onclick=()=>{AR.decl-=1; $('declVal').textContent=AR.decl+'°';};
 $('declPlus').onclick=()=>{AR.decl+=1; $('declVal').textContent=AR.decl+'°';};
 addEventListener('resize',()=>{if(AR.on) sizeAR();});
@@ -1357,7 +1357,7 @@ function stlRenderWx(){}
 const stlNow=()=>Date.now()+(STL.off||0)*60000;
 function stlCurG(){ return STL.sel||STL.groups.find(x=>x.e[0]>Date.now()&&(x.pk[2]>=25||x.n>=3))||STL.groups.find(x=>x.e[0]>Date.now()); }
 function stlOffUI(){
-  const sc=$('satScrub'); if(sc) sc.style.display=AR.sat?'flex':'none';
+  const sc=$('satScrub'); if(sc) sc.style.display=AR.sat?'flex':'none'; $('arAim').textContent=AR.sat?'위성 쪽으로 돌리기':'달 쪽으로 돌리기';
   const o=STL.off||0, t=stlNow(); $('offR').value=o;
   $('offLbl').innerHTML=o===0?'<b>지금</b>':'<b>'+timeOf(t,loc.tz)+'</b><br>'+dayWord(dayDiff(t,Date.now(),loc.tz));
 }
@@ -1409,12 +1409,30 @@ function stlDraw(g,B){
         const pa=proj(enu(a.az,a.el),B), pb=proj(enu(b.az,b.el),B); if(!pa||!pb) continue;
         g.strokeStyle=b.lit?'rgba(190,240,255,.75)':'rgba(160,160,190,.28)'; g.beginPath(); g.moveTo(pa[0],pa[1]); g.lineTo(pb[0],pb[1]); g.stroke(); }
     }
-    const Tn=stlNow(), obsN=stlObs(), svN=stlSun(Tn);
-    for(const m of M){ const c=stlLook(m.rec,Tn,obsN,svN); if(!c) continue; const p=proj(enu(c.az,c.el),B); if(!p) continue;
+    const Tn=stlNow(), obsN=stlObs(), svN=stlSun(Tn), curs=[]; STL._curs=curs;
+    for(const m of M){ const c=stlLook(m.rec,Tn,obsN,svN); if(!c) continue; if(c.el>0) curs.push(c); const p=proj(enu(c.az,c.el),B); if(!p) continue;
       if(c.lit&&c.el>0){ g.fillStyle='#fffbe0'; g.shadowColor='#fff3a0'; g.shadowBlur=12; g.beginPath(); g.arc(p[0],p[1],4,0,6.283); g.fill(); g.shadowBlur=0; }
       else { g.strokeStyle='rgba(190,190,220,.7)'; g.lineWidth=1.5; g.beginPath(); g.arc(p[0],p[1],3.5,0,6.283); g.stroke(); }
     }
   }
+  STL.tgt=null;
+  if(gp&&gp.recs){
+    const Tn=stlNow(); let tg=null;
+    const up=STL._curs||[];
+    const lit=up.filter(c=>c.lit), pool=lit.length?lit:up;
+    if(pool.length){ const c=pool[Math.floor(pool.length/2)]; tg={az:c.az,el:c.el,t:'위성 기차'}; }
+    else if(Tn<gp.s[0]) tg={az:gp.s[1],el:gp.s[2],t:'나타날 곳'};
+    if(tg){
+      STL.tgt=tg; const tv=enu(tg.az,tg.el), W=AR.W, H=AR.H, cx=W/2, cy=H/2, tp=proj(tv,B), pad=46;
+      const onS=tp&&tp[0]>pad&&tp[0]<W-pad&&tp[1]>pad+90&&tp[1]<H-pad;
+      if(onS){ g.strokeStyle='#b9ffe9'; g.lineWidth=2; g.setLineDash([4,4]); g.beginPath(); g.arc(tp[0],tp[1],16,0,6.283); g.stroke(); g.setLineDash([]); }
+      else{
+        const dx=dot(tv,B.r), dy=dot(tv,B.u), ang=Math.atan2(-dy,dx), rx=W/2-34, ry=H/2-150, x=cx+Math.cos(ang)*rx, y=cy+Math.sin(ang)*ry+20;
+        g.save(); g.translate(x,y); g.rotate(ang); g.fillStyle='#b9ffe9'; g.shadowColor='#b9ffe9'; g.shadowBlur=14; g.beginPath(); g.moveTo(16,0); g.lineTo(-10,-14); g.lineTo(-4,0); g.lineTo(-10,14); g.closePath(); g.fill(); g.restore();
+      }
+    }
+  }
+  { const f=B.f; let hv=[f[0],f[1]]; if(Math.hypot(hv[0],hv[1])<0.2) hv=[B.u[0],B.u[1]]; STL.view={az:((Math.atan2(hv[0],hv[1])/rad)%360+360)%360, alt:Math.asin(clamp(f[2],-1,1))/rad}; }
   if(gp){
     let bs=null,bc=-2; for(const P of gp.paths) for(const q of P){ const c=dot(enu(q[1],q[2]),B.f); if(c>bc){bc=c;bs=q;} }
     if(bs&&bc>Math.cos(9*rad)){
@@ -1437,6 +1455,7 @@ function stlHud(){
   else if(STL.done) t+='<br>앞으로 24시간 관측 후보가 없어요';
   else t+='<br>시간표는 메인 화면의 "지나가는 시간 찾기"로 계산해요';
   if(g){const wv=stlVerdict(stlCloud(g.pk[0])); if(wv) t+=`<br><span style="color:${wv.c}">그 시각 날씨: ${wv.t}</span>`;}
+  if(STL.tgt&&STL.view){ const d=((STL.tgt.az-STL.view.az+540)%360)-180, a=STL.tgt.el-STL.view.alt; t+= (Math.abs(d)<6&&Math.abs(a)<6)?`<br><b style="color:#b9ffe9">${STL.tgt.t}가 정면에 있어요!</b>`:`<br>${STL.tgt.t}: <b style="color:#b9ffe9">${d>=0?'오른쪽':'왼쪽'}으로 ${Math.abs(Math.round(d))}°</b>, <b style="color:#b9ffe9">${a>=0?'위':'아래'}로 ${Math.abs(Math.round(a))}°</b>`; }
   if(AR.sat) t+='<br><span style="color:#bfe9ff">밝은 점=보이는 위성 · 빈 원=그림자 속</span>';
   return t;
 }
