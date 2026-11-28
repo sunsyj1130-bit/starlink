@@ -154,7 +154,6 @@ input[type=range]{width:100%;margin:14px 0 4px;accent-color:#ffc9e0;height:28px}
 }
 
 .hero>*,.minhwa,.phase,.minis,#skyCard{display:none!important}
-.hero>#installBtn:not([hidden]){display:block!important}
 .hero{margin:0;padding:0 18px}
 </style>
 </head>
@@ -341,7 +340,7 @@ input[type=range]{width:100%;margin:14px 0 4px;accent-color:#ffc9e0;height:28px}
     </section>
 
 
-    <p class="note">스타링크 위성 궤도는 CelesTrak, 날씨는 Open-Meteo에서 받아 폰에서 직접 계산해요. 구름·밝기·궤도 오차 때문에 실제와 몇 분 차이가 날 수 있어요. 위치와 능선 기록은 내 폰에만 저장돼요. (스타링크 어디 앱 버전 2)</p>
+    <p class="note">스타링크 위성 궤도는 CelesTrak, 날씨는 Open-Meteo에서 받아 폰에서 직접 계산해요. 구름·밝기·궤도 오차 때문에 실제와 몇 분 차이가 날 수 있어요. 위치와 능선 기록은 내 폰에만 저장돼요. (스타링크 어디 앱 버전 3)</p>
   </main>
 </div>
 
@@ -1295,7 +1294,7 @@ function stlRender(){
   if(STL.err){info.textContent='위성 정보를 가져오지 못했어요 ('+STL.err+'). 인터넷이 연결돼 있는지 확인하고 다시 눌러 주세요.'; ol.innerHTML=''; return;}
   if(!STL.done){info.textContent='스타링크 위성이 줄지어 지나가는 시각과 방향을 계산해요. 해가 진 뒤(또는 해 뜨기 전)에 햇빛을 받는 위성만 보여요. '+(SKY.n>0?'기록한 능선을 반영해요.':'능선을 기록하면 건물·산에 가려지는 것까지 반영해요.'); ol.innerHTML=''; return;}
   info.textContent=(SKY.n>0?'기록한 능선을 반영한 ':'평지 기준(높이 10° 이상) ')+'앞으로 24시간 관측 후보예요. 맑은 날 해 진 직후가 가장 잘 보여요. 구름은 계산에 넣지 않았어요.';
-  let h=''; const arr=[]; for(const g of STL.groups){ if(g.e[0]<=Date.now()||!(g.pk[2]>=30||g.n>=3)) continue; const l=arr[arr.length-1]; if(l&&g.s[0]-l.s[0]<240000) continue; arr.push(g); if(arr.length>=8) break; }
+  let h=''; const arr=[]; for(const g of STL.groups){ if(g.e[0]<=Date.now()||!(g.pk[2]>=30||g.n>=3)) continue; const l=arr[arr.length-1]; if(l&&g.s[0]-l.s[0]<240000) continue; arr.push(g); if(arr.length>=16) break; }
   arr.forEach((g,i)=>{
     const dur=Math.max(1,Math.round((g.e[0]-g.s[0])/1000)), w=stlCloud(g.pk[0]), wv=stlVerdict(w);
     h+=`<li data-i="${i}" style="cursor:pointer"><b>${timeOf(g.s[0],loc.tz)}</b><span>${stlWhen(g).split(' ')[0]} · ${g.n>1?g.n+'대 줄지어':'위성 1대'}<br>${dirName(g.s[1])}→${dirName(g.e[1])} · 최고 ${Math.round(g.pk[2])}° · ${dur}초${wv?`<br><i style="font-style:normal;color:${wv.c}">${wv.t} (구름 ${Math.round(w.c)}%)</i>`:''}</span></li>`;
