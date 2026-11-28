@@ -342,7 +342,7 @@ input[type=range]{width:100%;margin:14px 0 4px;accent-color:#ffc9e0;height:28px}
     </section>
 
 
-    <p class="note">스타링크 위성 궤도는 CelesTrak, 날씨는 Open-Meteo에서 받아 폰에서 직접 계산해요. 구름·밝기·궤도 오차 때문에 실제와 몇 분 차이가 날 수 있어요. 위치와 능선 기록은 내 폰에만 저장돼요. (스타링크 어디 앱 버전 8)</p>
+    <p class="note">스타링크 위성 궤도는 CelesTrak, 날씨는 Open-Meteo에서 받아 폰에서 직접 계산해요. 구름·밝기·궤도 오차 때문에 실제와 몇 분 차이가 날 수 있어요. 위치와 능선 기록은 내 폰에만 저장돼요. (스타링크 어디 앱 버전 9)</p>
   </main>
 </div>
 
@@ -1398,7 +1398,8 @@ function stlDraw(g,B){
       g.stroke(); });
     g.setLineDash([]);
     const mk=(s,txt,col,dy)=>{const p=proj(enu(s[1],s[2]),B); if(!p) return; g.fillStyle=col; g.beginPath(); g.arc(p[0],p[1],5,0,6.283); g.fill(); g.font='700 14px "Gowun Dodum", sans-serif'; g.fillText(txt,p[0],p[1]+dy);};
-    mk(gp.s,timeOf(gp.s[0],loc.tz)+' 나타남','#b9ffe9',-16); mk(gp.pk,timeOf(gp.pk[0],loc.tz)+' 최고 '+Math.round(gp.pk[2])+'°','#ffe6a8',22); mk(gp.e,timeOf(gp.e[0],loc.tz)+' 사라짐','#f6adc4',-16);
+    if(!gp._why){ const r=gp.recs[0], o=stlObs(); const a=stlLook(r,gp.s[0]-8000,o,stlSun(gp.s[0]-8000)), b=stlLook(r,gp.e[0]+8000,o,stlSun(gp.e[0]+8000)); gp._why=[a&&!a.lit?'그림자에서 나와 ':'', b&&!b.lit?'그림자 속으로 ':'']; }
+    mk(gp.s,timeOf(gp.s[0],loc.tz)+' '+gp._why[0]+'나타남','#b9ffe9',-16); mk(gp.pk,timeOf(gp.pk[0],loc.tz)+' 최고 '+Math.round(gp.pk[2])+'°','#ffe6a8',22); mk(gp.e,timeOf(gp.e[0],loc.tz)+' '+gp._why[1]+'사라짐','#f6adc4',-16);
   }
   if(gp&&gp.recs){
     const M=stlMembers(gp);
