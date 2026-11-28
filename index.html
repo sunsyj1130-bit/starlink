@@ -328,7 +328,6 @@ input[type=range]{width:100%;margin:14px 0 4px;accent-color:#ffc9e0;height:28px}
       <div id="stlStrip"></div>
       <p id="stlDayT" style="margin-top:14px"></p>
       <ol id="stlList"></ol>
-      <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:13px;color:var(--ink-dim)">가려지는 높이<button class="ghost" id="elM" type="button" style="padding:4px 10px">-</button><b id="elV" style="color:#fff;min-width:36px;text-align:center"></b><button class="ghost" id="elP" type="button" style="padding:4px 10px">+</button><span>(산·건물이 높으면 올리세요)</span></div>
       <button class="glow-btn" id="stlFind" type="button">지나가는 시간 찾기</button>
       <div class="row" style="justify-content:center"><button class="ghost" id="stlAr" type="button">3D 센서 화면으로 보기</button><button class="ghost" id="stlRec" type="button">능선 기록하기</button><button class="ghost" id="stlInstall" type="button" hidden>앱으로 설치하기</button></div>
     </section>
@@ -342,7 +341,7 @@ input[type=range]{width:100%;margin:14px 0 4px;accent-color:#ffc9e0;height:28px}
     </section>
 
 
-    <p class="note">스타링크 위성 궤도는 CelesTrak, 날씨는 Open-Meteo에서 받아 폰에서 직접 계산해요. 구름·밝기·궤도 오차 때문에 실제와 몇 분 차이가 날 수 있어요. 위치와 능선 기록은 내 폰에만 저장돼요. (스타링크 어디 앱 버전 11)</p>
+    <p class="note">스타링크 위성 궤도는 CelesTrak, 날씨는 Open-Meteo에서 받아 폰에서 직접 계산해요. 구름·밝기·궤도 오차 때문에 실제와 몇 분 차이가 날 수 있어요. 위치와 능선 기록은 내 폰에만 저장돼요. (스타링크 어디 앱 버전 12)</p>
   </main>
 </div>
 
@@ -1329,7 +1328,7 @@ function stlRender(){
   if(!STL.done){info.textContent='사진처럼 한 줄로 줄지어 지나가는 위성 기차('+STL_MIN+'대 이상)만 찾아요. 한 대씩 지나가는 위성은 보여주지 않아요.'; need(); return;}
   const rows=stlDayRows(), nowT=Date.now();
   const cand=[]; for(const r of rows) if(r.comp) for(const q of [r.ev,r.mo]) if(q&&q.best&&q.best.e[0]>nowT) cand.push(q);
-  info.innerHTML=(SKY.n>0?'기록한 능선을 반영했어요. ':'')+'지평선에서 '+STL.minEl+'° 아래로 지나가는 구간은 산·건물에 가려 못 보는 것으로 쳐요. '+'<span style="color:'+STC.g+'">●</span> 초록 60%↑ 높음 <span style="color:'+STC.y+'">●</span> 노랑 30~59% 보통 <span style="color:'+STC.r+'">●</span> 빨강 30%↓ 낮음';
+  info.innerHTML=(SKY.n>0?'기록한 능선을 반영했어요. ':'')+'지평선에서 '+STL.minEl+'° 아래 구간은 가려 못 보는 것으로 쳐요(능선을 기록하면 실제 높이로 계산). '+'<span style="color:'+STC.g+'">●</span> 초록 60%↑ 높음 <span style="color:'+STC.y+'">●</span> 노랑 30~59% 보통 <span style="color:'+STC.r+'">●</span> 빨강 30%↓ 낮음';
   const top=cand.slice().sort((a,b)=>b.P-a.P||a.best.s[0]-b.best.s[0])[0];
   if(top){
     const g=top.best, col=stlCol(top.P), w=g.P.w, dw=dayWord(dayDiff(g.s[0],nowT,loc.tz))+(top.ev?' 저녁':' 새벽');
@@ -1465,10 +1464,6 @@ function stlHud(){
   return t;
 }
 function stlOpenAR(){ openAR(true); }
-(function(){ let tm=null; const upd=()=>{$('elV').textContent=STL.minEl+'°';}; upd();
-  const ch=d=>{STL.minEl=Math.max(5,Math.min(40,STL.minEl+d)); try{localStorage.setItem('stl-minel',String(STL.minEl));}catch(e){} upd(); clearTimeout(tm); tm=setTimeout(()=>{ if(!STL.busy) stlCompute(); },1500); };
-  $('elM').onclick=()=>ch(-5); $('elP').onclick=()=>ch(5);
-})();
 $('stlFind').onclick=stlCompute;
 (function(){
   const b=$('stlInstall'), standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
