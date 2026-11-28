@@ -341,7 +341,7 @@ input[type=range]{width:100%;margin:14px 0 4px;accent-color:#ffc9e0;height:28px}
     </section>
 
 
-    <p class="note">스타링크 위성 궤도는 CelesTrak, 날씨는 Open-Meteo에서 받아 폰에서 직접 계산해요. 구름·밝기·궤도 오차 때문에 실제와 몇 분 차이가 날 수 있어요. 위치와 능선 기록은 내 폰에만 저장돼요. (스타링크 어디 앱 버전 13)</p>
+    <p class="note">스타링크 위성 궤도는 CelesTrak, 날씨는 Open-Meteo에서 받아 폰에서 직접 계산해요. 구름·밝기·궤도 오차 때문에 실제와 몇 분 차이가 날 수 있어요. 위치와 능선 기록은 내 폰에만 저장돼요. (스타링크 어디 앱 버전 14)</p>
   </main>
 </div>
 
@@ -1180,7 +1180,7 @@ window.addEventListener('appinstalled',()=>{ try{window.goatcounter&&window.goat
 $('installBtn').onclick=async()=>{ if(!deferredInstall) return; deferredInstall.prompt(); try{await deferredInstall.userChoice;}catch(e){} deferredInstall=null; $('installBtn').hidden=true; };
 try{ if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js'); if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(!window.__rl){window.__rl=1; location.reload();} }); }catch(e){}
 /* 스타링크 */
-const STL_MIN=6;
+const STL_MIN=8;
 const STL={sats:null,cand:null,fullT:0,passes:[],groups:[],done:false,busy:false,prog:'',err:'',sel:null,live:[],liveT:0,on:false};
 const TLE_URL='https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=tle';
 const stlObs=()=>({longitude:loc.lng*rad,latitude:loc.lat*rad,height:0.05});
@@ -1278,7 +1278,7 @@ async function stlCompute(){
     const groups=[];
     for(const p of passes){
       const g=groups[groups.length-1];
-      if(g&&p.pk[0]-g.last<=40000&&Math.abs(((p.s[1]-g.items[0].s[1]+540)%360)-180)<=15){ g.items.push(p); g.last=p.pk[0]; }
+      if(g&&p.pk[0]-g.last<=12000&&Math.abs(((p.s[1]-g.items[0].s[1]+540)%360)-180)<=15){ g.items.push(p); g.last=p.pk[0]; }
       else groups.push({items:[p],last:p.pk[0]});
     }
     STL.groups=groups.map(g=>{
